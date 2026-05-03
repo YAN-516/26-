@@ -1,14 +1,13 @@
 package cn.edu.hitsz.compiler.parser;
 
-import cn.edu.hitsz.compiler.NotImplementedException;
 import cn.edu.hitsz.compiler.lexer.Token;
 import cn.edu.hitsz.compiler.parser.table.Production;
 import cn.edu.hitsz.compiler.parser.table.Status;
 import cn.edu.hitsz.compiler.symtab.SymbolTable;
+import cn.edu.hitsz.compiler.symtab.SourceCodeType;
 
 import java.util.Stack;
 
-// TODO: 实验三: 实现语义分析
 public class SemanticAnalyzer implements ActionObserver {
     private SymbolTable symbolTable;
     /** 与语法栈同步的语义栈；元素含义：Token / "int" / null */
@@ -16,27 +15,41 @@ public class SemanticAnalyzer implements ActionObserver {
 
     @Override
     public void whenAccept(Status currentStatus) {
-        // TODO: 该过程在遇到 Accept 时要采取的代码动作
-
+        // do nothing
     }
 
     @Override
     public void whenReduce(Status currentStatus, Production production) {
-        // TODO: 该过程在遇到 reduce production 时要采取的代码动作
-        throw new NotImplementedException();
+        switch (production.index()) {
+            case 4 -> {
+                // S -> D id
+                Token idToken = (Token) semanticStack.pop();
+                semanticStack.pop(); // D
+                symbolTable.get(idToken.getText()).setType(SourceCodeType.Int);
+                semanticStack.push(null);
+            }
+            case 5 -> {
+                // D -> int
+                semanticStack.pop(); // int token
+                semanticStack.push(SourceCodeType.Int);
+            }
+            default -> {
+                int popCount = production.body().size();
+                for (int i = 0; i < popCount; i++) {
+                    semanticStack.pop();
+                }
+                semanticStack.push(null);
+            }
+        }
     }
 
     @Override
     public void whenShift(Status currentStatus, Token currentToken) {
-        // TODO: 该过程在遇到 shift 时要采取的代码动作
-        throw new NotImplementedException();
+        semanticStack.push(currentToken);
     }
 
     @Override
     public void setSymbolTable(SymbolTable table) {
-        // TODO: 设计你可能需要的符号表存储结构
-        // 如果需要使用符号表的话, 可以将它或者它的一部分信息存起来, 比如使用一个成员变量存储
-        throw new NotImplementedException();
+        this.symbolTable = table;
     }
 }
-
